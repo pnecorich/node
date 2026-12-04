@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NODE GATEWAY • Android Root Server</title>
+  <meta name="theme-color" content="#050811">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1424'/%3E%3Cpath d='M12 36h10l6-16 8 28 6-18 4 6h6' fill='none' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #050811;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body, html {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Live Custom Wallpaper Layer (Otomatis aktif jika bg.jpg / bg.webp ada) */
+    @keyframes liveBreathe {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.06) translate3d(-1%, -1%, 0); }
+      100% { transform: scale(1) translate3d(0, 0, 0); }
+    }
+    #bg-image {
+      position: fixed; inset: -3%; width: 106%; height: 106%;
+      object-fit: cover; object-position: center;
+      opacity: 0; transition: opacity 1s ease;
+      animation: liveBreathe 18s ease-in-out infinite;
+      filter: brightness(0.55) contrast(1.08);
+      z-index: 0; pointer-events: none;
+    }
+    #bg-image.loaded { opacity: 1; }
+
+    /* Vignette & Cyber Overlay */
+    .vignette {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(circle at center, rgba(5,8,17,0.2) 0%, rgba(5,8,17,0.88) 100%);
+    }
+
+    /* Interactive Particle Canvas */
+    #fx-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 2; pointer-events: none;
+    }
+
+    /* Game Lobby HUD */
+    .hud-top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 26px; font-size: 12px; letter-spacing: 0.08em;
+    }
+    .status-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(13, 20, 36, 0.75); backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 7px 14px; border-radius: 99px; font-weight: 600;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: pulse 2s infinite; }
+    .clock { color: var(--cyan); font-family: monospace; font-size: 13px; font-weight: 700; }
+
+    /* Center Stage */
+    .stage {
+      position: relative; z-index: 10; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
+    }
+
+    /* Title Screen State */
+    #lobby-screen {
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #lobby-screen.hidden {
+      opacity: 0; transform: scale(0.92); pointer-events: none; position: absolute;
+    }
+    .subtitle {
+      font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 10px; font-weight: 700;
+    }
+    .main-title {
+      font-size: clamp(28px, 6vw, 48px); font-weight: 900; letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 20%, #7dd3fc 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 24px rgba(56, 189, 248, 0.35));
+      margin-bottom: 36px;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.25), inset 0 0 12px rgba(56, 189, 248, 0.15); }
+      50% { box-shadow: 0 0 35px rgba(56, 189, 248, 0.55), inset 0 0 20px rgba(56, 189, 248, 0.3); }
+    }
+    .start-btn {
+      background: rgba(13, 20, 36, 0.8); backdrop-filter: blur(12px);
+      color: var(--text); border: 1.5px solid var(--cyan);
+      padding: 16px 38px; border-radius: 99px;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
+      cursor: pointer; animation: glowPulse 2.5s infinite;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
+    }
+    .start-btn:hover { background: var(--cyan); color: #050811; transform: scale(1.04); }
+    .start-btn:active { transform: scale(0.96); }
+
+    /* Modal Panels (PIN & Vault) */
+    .panel {
+      background: rgba(11, 17, 32, 0.85); backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 24px;
+      padding: 28px 24px; width: 100%; max-width: 340px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      opacity: 0; transform: translateY(20px) scale(0.95);
+      pointer-events: none; position: absolute;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .panel.active {
+      opacity: 1; transform: translateY(0) scale(1);
+      pointer-events: auto; position: relative;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.35s ease; border-color: var(--rose) !important; }
+
+    .pin-dots {
+      display: flex; justify-content: center; gap: 14px; margin: 20px 0 24px;
+    }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1.5px solid rgba(148, 163, 184, 0.4);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pin-dot.filled {
+      background: var(--cyan); border-color: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan); transform: scale(1.15);
+    }
+    .pin-dot.error { background: var(--rose); border-color: var(--rose); box-shadow: 0 0 12px var(--rose); }
+
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .key {
+      background: rgba(22, 32, 54, 0.75); border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text); height: 54px; border-radius: 14px;
+      font-size: 20px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .key:hover { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.4); }
+    .key:active { transform: scale(0.92); background: var(--cyan); color: #050811; }
+    .key-sub { font-size: 12px; letter-spacing: 0.05em; color: var(--muted); }
+
+    /* Vault Links */
+    .vault-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--text); text-decoration: none;
+      padding: 15px 18px; border-radius: 14px; margin-bottom: 12px;
+      font-weight: 700; font-size: 14px;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .vault-btn:hover { background: var(--cyan); color: #050811; transform: translateY(-2px); }
+    .vault-meta { font-size: 11px; color: var(--muted); margin-top: 14px; }
+
+    .hud-bottom {
+      position: fixed; bottom: 16px; left: 0; right: 0; z-index: 10;
+      text-align: center; font-size: 11px; color: rgba(148, 163, 184, 0.6);
+      letter-spacing: 0.1em; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Custom Live Wallpaper (Cukup taruh bg.jpg atau bg.webp di repo GitHub nanti) -->
+  <img id="bg-image" alt="">
+  <div class="vignette"></div>
+  <canvas id="fx-canvas"></canvas>
+
+  <div class="hud-top">
+    <div class="status-chip"><span class="dot"></span><span id="node-badge">NODE STANDBY</span></div>
+    <div class="clock" id="hud-clock">00:00:00</div>
+  </div>
+
+  <div class="stage">
+    <!-- Layar 1: Title / Lobby Screen -->
+    <div id="lobby-screen">
+      <div class="subtitle">ANDROID ROOT INFRASTRUCTURE</div>
+      <h1 class="main-title">NEURAL NODE</h1>
+      <button class="start-btn" onclick="openPinPad()">TAP TO INITIALIZE</button>
+    </div>
+
+    <!-- Layar 2: PIN Pad -->
+    <div class="panel" id="pin-panel">
+      <div style="font-size:11px;letter-spacing:0.2em;color:var(--cyan);font-weight:700;">SECURITY VERIFICATION</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;" id="pin-hint">Masukkan 4-Digit PIN Akses</div>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="keypad">
+        <button class="key" onclick="pressKey('1')">1</button>
+        <button class="key" onclick="pressKey('2')">2</button>
+        <button class="key" onclick="pressKey('3')">3</button>
+        <button class="key" onclick="pressKey('4')">4</button>
+        <button class="key" onclick="pressKey('5')">5</button>
+        <button class="key" onclick="pressKey('6')">6</button>
+        <button class="key" onclick="pressKey('7')">7</button>
+        <button class="key" onclick="pressKey('8')">8</button>
+        <button class="key" onclick="pressKey('9')">9</button>
+        <button class="key key-sub" onclick="closePinPad()">ESC</button>
+        <button class="key" onclick="pressKey('0')">0</button>
+        <button class="key key-sub" onclick="delKey()">DEL</button>
+      </div>
+    </div>
+
+    <!-- Layar 3: Vault Terbuka -->
+    <div class="panel" id="vault-panel" style="max-width: 390px;">
+      <div style="font-size:11px;letter-spacing:0.2em;color:var(--emerald);font-weight:700;margin-bottom:4px;">ACCESS GRANTED</div>
+      <h2 style="font-size:18px;margin-bottom:18px;">Gateway Tunnel Aktif</h2>
+      <a class="vault-btn" id="link-dash" href="#" target="_blank" rel="noopener">
+        <span>📊 NOC Dashboard & File Manager</span><span>➔</span>
+      </a>
+      <a class="vault-btn" id="link-term" href="#" target="_blank" rel="noopener">
+        <span>💻 Web Terminal (Root)</span><span>➔</span>
+      </a>
+      <div class="vault-meta" id="sync-time">Sinkronisasi terakhir: -</div>
+    </div>
+  </div>
+
+  <div class="hud-bottom">PNECORICH 2026 • ENCRYPTED GATEWAY</div>
+
+  <script>
+    // 1. Cek apakah ada gambar wallpaper custom (bg.webp / bg.jpg / bg.png)
+    const bgImg = document.getElementById('bg-image');
+    const candidates = ['bg.webp', 'bg.jpg', 'bg.png'];
+    let idx = 0;
+    function tryLoadBg() {
+      if (idx >= candidates.length) return;
+      const test = new Image();
+      test.onload = () => { bgImg.src = candidates[idx]; bgImg.classList.add('loaded'); };
+      test.onerror = () => { idx++; tryLoadBg(); };
+      test.src = candidates[idx];
+    }
+    tryLoadBg();
+
+    // 2. Jam Digital Real-Time
+    setInterval(() => {
+      document.getElementById('hud-clock').textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
+    }, 1000);
+
+    // 3. Particle Canvas 60FPS (Interactive Mouse/Touch Parallax)
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [], mouse = { x: -999, y: -999 };
+    function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener('touchmove', e => { if (e.touches[0]) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; } });
+
+    for (let i = 0; i < 48; i++) {
+      particles.push({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 2 + 0.6,
+        vx: (Math.random() - 0.5) * 0.4, vy: -Math.random() * 0.5 - 0.15,
+        alpha: Math.random() * 0.6 + 0.2
+      });
+    }
+
+    function drawFx() {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.y < 0) { p.y = h; p.x = Math.random() * w; }
+        if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 110) { p.x += dx * 0.02; p.y += dy * 0.02; }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawFx);
+    }
+    drawFx();
+
+    // 4. Web Crypto AES-GCM Decryptor (PIN 8888)
+    let encryptedPayload = null;
+    fetch('status.json?t=' + Date.now())
+      .then(r => r.json())
+      .then(d => {
+        encryptedPayload = d;
+        document.getElementById('node-badge').textContent = 'NODE ONLINE • SYNCED';
+      })
+      .catch(() => { document.getElementById('node-badge').textContent = 'WAITING SYNC'; });
+
+    async function decryptData(pin, payload) {
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+      const keyMat = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+      const salt = Uint8Array.from(atob(payload.salt), c => c.charCodeAt(0));
+      const iv = Uint8Array.from(atob(payload.iv), c => c.charCodeAt(0));
+      const cipher = Uint8Array.from(atob(payload.data), c => c.charCodeAt(0));
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        keyMat, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+      );
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      return JSON.parse(dec.decode(plain));
+    }
+
+    // 5. PIN Pad Logic
+    let pinInput = '';
+    const dots = document.querySelectorAll('.pin-dot');
+
+    function openPinPad() {
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('pin-panel').classList.add('active');
+    }
+    function closePinPad() {
+      pinInput = ''; updateDots();
+      document.getElementById('pin-panel').classList.remove('active');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+    }
+    function updateDots(isError = false) {
+      dots.forEach((d, i) => {
+        d.classList.toggle('filled', i < pinInput.length && !isError);
+        d.classList.toggle('error', isError);
+      });
+    }
+    function delKey() {
+      if (pinInput.length > 0) { pinInput = pinInput.slice(0, -1); updateDots(); }
+    }
+    async function pressKey(num) {
+      if (pinInput.length >= 4) return;
+      pinInput += num;
+      updateDots();
+      if (pinInput.length === 4) {
+        if (!encryptedPayload) {
+          document.getElementById('pin-hint').textContent = 'Data status.json belum tersinkron!';
+          triggerError(); return;
+        }
+        try {
+          const unlocked = await decryptData(pinInput, encryptedPayload);
+          document.getElementById('pin-panel').classList.remove('active');
+          document.getElementById('vault-panel').classList.add('active');
+          if (unlocked.dash) document.getElementById('link-dash').href = unlocked.dash;
+          if (unlocked.term) document.getElementById('link-term').href = unlocked.term;
+          document.getElementById('sync-time').textContent = 'Terakhir sinkron: ' + (unlocked.updated || '-');
+        } catch (e) {
+          document.getElementById('pin-hint').textContent = 'PIN SALAH • AKSES DITOLAK';
+          triggerError();
+        }
+      }
+    }
+    function triggerError() {
+      const panel = document.getElementById('pin-panel');
+      updateDots(true);
+      panel.classList.add('shake');
+      setTimeout(() => {
+        panel.classList.remove('shake');
+        pinInput = ''; updateDots(false);
+        document.getElementById('pin-hint').textContent = 'Masukkan 4-Digit PIN Akses';
+      }, 650);
+    }
+
+    // Dukungan Ketik Keyboard PC
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('pin-panel').classList.contains('active')) {
+        if (e.key === 'Enter' || e.key === ' ') openPinPad();
+        return;
+      }
+      if (e.key >= '0' && e.key <= '9') pressKey(e.key);
+      else if (e.key === 'Backspace') delKey();
+      else if (e.key === 'Escape') closePinPad();
+    });
+  </script>
+</body>
+</html>
