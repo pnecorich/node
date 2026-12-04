@@ -347,9 +347,13 @@
   </div>
 
   <script>
-    // 1. Auto-detect Custom Wallpaper (bg.webp / bg.jpg / bg.png)
+    // 1. Auto-detect Dual Custom Wallpaper (Mobile vs PC)
     const bgImg = document.getElementById('bg-image');
-    const candidates = ['bg.webp', 'bg.jpg', 'bg.png'];
+    const isMobile = window.innerWidth <= 768 || window.innerHeight > window.innerWidth;
+    const candidates = isMobile
+      ? ['bg-mobile.webp', 'bg-mobile.jpg', 'bg-pc.webp', 'bg-pc.jpg', 'bg.webp', 'bg.jpg']
+      : ['bg-pc.webp', 'bg-pc.jpg', 'bg-mobile.webp', 'bg-mobile.jpg', 'bg.webp', 'bg.jpg'];
+
     let idx = 0;
     function tryLoadBg() {
       if (idx >= candidates.length) return;
