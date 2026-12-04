@@ -1,5 +1,3 @@
-```bash
-cat << 'EOF' > /sdcard/README.md
 # NEURAL NODE • Android Root Server & Encrypted Gateway
 
 > **System Context & Technical Documentation (`pnecorich 2026`)**
@@ -103,10 +101,10 @@ grep -o "https://[a-zA-Z0-9.-]*\.trycloudflare\.com" ~/.pm2/logs/tunnel-term-err
 pm2 restart gh-sync
 
 # Memulihkan tunnel dashboard yang macet secara manual
-pm2 delete tunnel-dash && pm2 start cloudflared --name "tunnel-dash" -- tunnel --url [http://127.0.0.1:8080](http://127.0.0.1:8080) && pm2 save
+pm2 delete tunnel-dash && pm2 start cloudflared --name "tunnel-dash" -- tunnel --url http://127.0.0.1:8080 && pm2 save
 
 # Memulihkan tunnel terminal yang macet secara manual
-pm2 delete tunnel-term && pm2 start cloudflared --name "tunnel-term" -- tunnel --url [http://127.0.0.1:7681](http://127.0.0.1:7681) && pm2 save
+pm2 delete tunnel-term && pm2 start cloudflared --name "tunnel-term" -- tunnel --url http://127.0.0.1:7681 && pm2 save
 
 # Simpan titik konfigurasi PM2 terbaru (wajib dijalankan setiap ada perubahan layanan)
 pm2 save
@@ -188,7 +186,3 @@ tar -xzf /sdcard/node-backup-stable.tar.gz -C ~ && pm2 resurrect && pm2 save
 
 * **Rotasi Token GitHub:** Jika token API GitHub kedaluwarsa atau perlu diganti, buat *Personal Access Token (classic)* baru dengan izin **`repo`**, perbarui variabel `GITHUB_TOKEN` di `~/server-workspace/github-sync.js`, jalankan `pm2 restart gh-sync`, lalu buat ulang snapshot backup.
 * **Rencana Pengembangan Website Publik (Hybrid Storage HP):** Dapat diperluas dengan menambahkan server statis/API lokal di ponsel (misalnya port `3000`) untuk menampung file media/gambar secara langsung di memori HP, lalu menyinkronkan URL tunnel-nya ke file publik `endpoint.json` di GitHub Pages terpisah.
-EOF
-cp /sdcard/README.md ~/server-workspace/README.md && ls -lh /sdcard/README.md
-
-```
