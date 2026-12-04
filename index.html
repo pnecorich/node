@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>NODE GATEWAY • Android Root Server</title>
-  <meta name="theme-color" content="#050811">
+  <title>NEURAL NODE • Encrypted Gateway</title>
+  <meta name="theme-color" content="#040711">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1424'/%3E%3Cpath d='M12 36h10l6-16 8 28 6-18 4 6h6' fill='none' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
     :root {
-      --bg: #050811;
+      --bg: #040711;
       --cyan: #38bdf8;
       --indigo: #818cf8;
       --emerald: #10b981;
+      --amber: #f59e0b;
       --rose: #f43f5e;
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -19,53 +20,87 @@
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html {
       width: 100%; height: 100%; overflow: hidden;
-      background: var(--bg); color: var(--text);
+      background: radial-gradient(circle at 50% 45%, #0b1730 0%, var(--bg) 75%);
+      color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Live Custom Wallpaper Layer (Otomatis aktif jika bg.jpg / bg.webp ada) */
+    /* Custom Live Wallpaper Layer (Otomatis aktif jika ada bg.webp / bg.jpg) */
     @keyframes liveBreathe {
       0% { transform: scale(1) translate3d(0, 0, 0); }
-      50% { transform: scale(1.06) translate3d(-1%, -1%, 0); }
+      50% { transform: scale(1.07) translate3d(-1.2%, -0.8%, 0); }
       100% { transform: scale(1) translate3d(0, 0, 0); }
     }
     #bg-image {
-      position: fixed; inset: -3%; width: 106%; height: 106%;
+      position: fixed; inset: -4%; width: 108%; height: 108%;
       object-fit: cover; object-position: center;
-      opacity: 0; transition: opacity 1s ease;
-      animation: liveBreathe 18s ease-in-out infinite;
-      filter: brightness(0.55) contrast(1.08);
+      opacity: 0; transition: opacity 1.2s ease;
+      animation: liveBreathe 20s ease-in-out infinite;
+      filter: brightness(0.5) contrast(1.1);
       z-index: 0; pointer-events: none;
     }
     #bg-image.loaded { opacity: 1; }
 
-    /* Vignette & Cyber Overlay */
-    .vignette {
+    /* Cyber Grid & Vignette */
+    .cyber-grid {
       position: fixed; inset: 0; z-index: 1; pointer-events: none;
-      background: radial-gradient(circle at center, rgba(5,8,17,0.2) 0%, rgba(5,8,17,0.88) 100%);
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+    }
+    .vignette {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      background: radial-gradient(circle at center, transparent 25%, rgba(4, 7, 17, 0.9) 100%);
     }
 
-    /* Interactive Particle Canvas */
+    /* Neural Constellation Canvas */
     #fx-canvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
-      z-index: 2; pointer-events: none;
+      z-index: 3; pointer-events: none;
     }
 
-    /* Game Lobby HUD */
+    /* Rotating Orbital HUD Rings */
+    @keyframes spinSlow { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes spinRev { from { transform: translate(-50%, -50%) rotate(360deg); } to { transform: translate(-50%, -50%) rotate(0deg); } }
+    .orbital-ring {
+      position: fixed; top: 50%; left: 50%; border-radius: 50%;
+      pointer-events: none; z-index: 4;
+    }
+    .ring-1 {
+      width: min(520px, 88vw); height: min(520px, 88vw);
+      border: 1px dashed rgba(56, 189, 248, 0.16);
+      animation: spinSlow 48s linear infinite;
+    }
+    .ring-2 {
+      width: min(390px, 68vw); height: min(390px, 68vw);
+      border: 1px solid rgba(129, 140, 248, 0.12);
+      border-top-color: rgba(56, 189, 248, 0.45);
+      border-bottom-color: rgba(56, 189, 248, 0.45);
+      animation: spinRev 28s linear infinite;
+    }
+
+    /* Corner HUD Frames */
     .hud-top {
       position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 20px 26px; font-size: 12px; letter-spacing: 0.08em;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 18px 22px; pointer-events: none;
     }
-    .status-chip {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(13, 20, 36, 0.75); backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 7px 14px; border-radius: 99px; font-weight: 600;
+    .hud-card {
+      background: rgba(11, 17, 32, 0.72); backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 8px 14px; border-radius: 12px;
+      font-size: 11px; letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 10px;
+      pointer-events: auto;
     }
-    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: pulse 2s infinite; }
-    .clock { color: var(--cyan); font-family: monospace; font-size: 13px; font-weight: 700; }
+    .hud-right { text-align: right; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .clock { color: var(--cyan); font-family: monospace; font-size: 14px; font-weight: 800; }
+    .date-sub { color: var(--muted); font-size: 10px; font-family: monospace; }
 
     /* Center Stage */
     .stage {
@@ -74,48 +109,67 @@
       padding: 20px; text-align: center;
     }
 
-    /* Title Screen State */
+    /* Lobby Screen */
     #lobby-screen {
+      max-width: 540px;
       transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
     #lobby-screen.hidden {
-      opacity: 0; transform: scale(0.92); pointer-events: none; position: absolute;
+      opacity: 0; transform: scale(0.9); pointer-events: none; position: absolute;
     }
-    .subtitle {
-      font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase;
-      color: var(--cyan); margin-bottom: 10px; font-weight: 700;
+    .sys-tag {
+      display: inline-block; font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--cyan); background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 14px; border-radius: 99px; margin-bottom: 14px; font-weight: 700;
     }
     .main-title {
-      font-size: clamp(28px, 6vw, 48px); font-weight: 900; letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: linear-gradient(180deg, #ffffff 20%, #7dd3fc 100%);
+      font-size: clamp(32px, 7vw, 56px); font-weight: 900; letter-spacing: 0.06em;
+      text-transform: uppercase; line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 25%, #38bdf8 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 24px rgba(56, 189, 248, 0.35));
-      margin-bottom: 36px;
+      filter: drop-shadow(0 6px 28px rgba(56, 189, 248, 0.4));
+      margin-bottom: 12px;
+    }
+    .lobby-desc {
+      font-size: 13px; color: var(--muted); max-width: 380px; margin: 0 auto 30px;
+      line-height: 1.6;
     }
 
+    /* Telemetry Mini Strip in Lobby */
+    .telemetry-strip {
+      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .t-chip {
+      background: rgba(11, 17, 32, 0.65); border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 12px; border-radius: 8px; font-size: 11px; font-family: monospace; color: var(--muted);
+    }
+    .t-chip strong { color: var(--text); }
+
     @keyframes glowPulse {
-      0%, 100% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.25), inset 0 0 12px rgba(56, 189, 248, 0.15); }
-      50% { box-shadow: 0 0 35px rgba(56, 189, 248, 0.55), inset 0 0 20px rgba(56, 189, 248, 0.3); }
+      0%, 100% { box-shadow: 0 0 22px rgba(56, 189, 248, 0.3), inset 0 0 14px rgba(56, 189, 248, 0.15); }
+      50% { box-shadow: 0 0 40px rgba(56, 189, 248, 0.65), inset 0 0 22px rgba(56, 189, 248, 0.35); }
     }
     .start-btn {
-      background: rgba(13, 20, 36, 0.8); backdrop-filter: blur(12px);
+      background: linear-gradient(135deg, rgba(14, 24, 44, 0.9), rgba(20, 35, 62, 0.9));
+      backdrop-filter: blur(12px);
       color: var(--text); border: 1.5px solid var(--cyan);
-      padding: 16px 38px; border-radius: 99px;
+      padding: 16px 40px; border-radius: 99px;
       font-size: 13px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
-      cursor: pointer; animation: glowPulse 2.5s infinite;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
+      cursor: pointer; animation: glowPulse 2.4s infinite;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, color 0.2s;
     }
-    .start-btn:hover { background: var(--cyan); color: #050811; transform: scale(1.04); }
-    .start-btn:active { transform: scale(0.96); }
+    .start-btn:hover { background: var(--cyan); color: #040711; transform: scale(1.05); }
+    .start-btn:active { transform: scale(0.95); }
 
     /* Modal Panels (PIN & Vault) */
     .panel {
-      background: rgba(11, 17, 32, 0.85); backdrop-filter: blur(18px);
-      border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 24px;
-      padding: 28px 24px; width: 100%; max-width: 340px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
-      opacity: 0; transform: translateY(20px) scale(0.95);
+      background: rgba(10, 16, 30, 0.88); backdrop-filter: blur(20px);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 24px;
+      padding: 26px 22px; width: 100%; max-width: 350px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8);
+      opacity: 0; transform: translateY(22px) scale(0.94);
       pointer-events: none; position: absolute;
       transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -131,70 +185,101 @@
     }
     .shake { animation: shake 0.35s ease; border-color: var(--rose) !important; }
 
-    .pin-dots {
-      display: flex; justify-content: center; gap: 14px; margin: 20px 0 24px;
-    }
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0 22px; }
     .pin-dot {
       width: 14px; height: 14px; border-radius: 50%;
       border: 1.5px solid rgba(148, 163, 184, 0.4);
       transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .pin-dot.filled {
-      background: var(--cyan); border-color: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan); transform: scale(1.15);
-    }
+    .pin-dot.filled { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 12px var(--cyan); transform: scale(1.18); }
     .pin-dot.error { background: var(--rose); border-color: var(--rose); box-shadow: 0 0 12px var(--rose); }
 
-    .keypad {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-    }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .key {
-      background: rgba(22, 32, 54, 0.75); border: 1px solid rgba(255, 255, 255, 0.06);
-      color: var(--text); height: 54px; border-radius: 14px;
+      background: rgba(22, 32, 54, 0.78); border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--text); height: 52px; border-radius: 14px;
       font-size: 20px; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       transition: background 0.15s, transform 0.1s;
     }
-    .key:hover { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.4); }
-    .key:active { transform: scale(0.92); background: var(--cyan); color: #050811; }
-    .key-sub { font-size: 12px; letter-spacing: 0.05em; color: var(--muted); }
+    .key:hover { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.45); }
+    .key:active { transform: scale(0.92); background: var(--cyan); color: #040711; }
+    .key-sub { font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
 
-    /* Vault Links */
-    .vault-btn {
-      display: flex; align-items: center; justify-content: space-between;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.18));
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: var(--text); text-decoration: none;
-      padding: 15px 18px; border-radius: 14px; margin-bottom: 12px;
-      font-weight: 700; font-size: 14px;
-      transition: transform 0.2s, background 0.2s;
+    /* Vault Links & Actions */
+    .vault-card {
+      background: rgba(16, 25, 46, 0.85); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px; text-align: left;
+      transition: border-color 0.2s, transform 0.2s;
     }
-    .vault-btn:hover { background: var(--cyan); color: #050811; transform: translateY(-2px); }
-    .vault-meta { font-size: 11px; color: var(--muted); margin-top: 14px; }
+    .vault-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .vault-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .vault-card-top h3 { font-size: 14px; color: var(--text); }
+    .vault-url {
+      font-size: 11px; color: var(--cyan); font-family: monospace;
+      word-break: break-all; margin-bottom: 10px; opacity: 0.9;
+    }
+    .vault-actions { display: flex; gap: 8px; }
+    .v-btn {
+      flex: 1; text-align: center; text-decoration: none;
+      padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; border: none; transition: all 0.2s;
+    }
+    .v-btn-primary { background: var(--cyan); color: #040711; }
+    .v-btn-primary:hover { background: #7dd3fc; }
+    .v-btn-copy { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.12); flex: 0.55; }
+    .v-btn-copy:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .lock-btn {
+      width: 100%; margin-top: 8px; padding: 11px;
+      background: rgba(244, 63, 94, 0.14); color: var(--rose);
+      border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 12px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lock-btn:hover { background: var(--rose); color: #fff; }
 
     .hud-bottom {
-      position: fixed; bottom: 16px; left: 0; right: 0; z-index: 10;
-      text-align: center; font-size: 11px; color: rgba(148, 163, 184, 0.6);
-      letter-spacing: 0.1em; pointer-events: none;
+      position: fixed; bottom: 14px; left: 0; right: 0; z-index: 10;
+      display: flex; justify-content: center; align-items: center; gap: 16px;
+      font-size: 10px; color: rgba(148, 163, 184, 0.65);
+      letter-spacing: 0.12em; pointer-events: none;
     }
   </style>
 </head>
 <body>
-  <!-- Custom Live Wallpaper (Cukup taruh bg.jpg atau bg.webp di repo GitHub nanti) -->
   <img id="bg-image" alt="">
+  <div class="cyber-grid"></div>
   <div class="vignette"></div>
+  <div class="orbital-ring ring-1"></div>
+  <div class="orbital-ring ring-2"></div>
   <canvas id="fx-canvas"></canvas>
 
+  <!-- Corner HUD -->
   <div class="hud-top">
-    <div class="status-chip"><span class="dot"></span><span id="node-badge">NODE STANDBY</span></div>
-    <div class="clock" id="hud-clock">00:00:00</div>
+    <div class="hud-card">
+      <span class="dot" id="status-dot"></span>
+      <span id="node-badge">INITIALIZING...</span>
+    </div>
+    <div class="hud-card hud-right">
+      <div class="clock" id="hud-clock">00:00:00</div>
+      <div class="date-sub" id="hud-date">-</div>
+    </div>
   </div>
 
   <div class="stage">
     <!-- Layar 1: Title / Lobby Screen -->
     <div id="lobby-screen">
-      <div class="subtitle">ANDROID ROOT INFRASTRUCTURE</div>
+      <div class="sys-tag">ANDROID ROOT INFRASTRUCTURE • V2.6</div>
       <h1 class="main-title">NEURAL NODE</h1>
+      <p class="lobby-desc">Gerbang kendali jarak jauh terenkripsi untuk server Android native, telemetri NOC, dan manajemen workspace.</p>
+
+      <div class="telemetry-strip">
+        <div class="t-chip">CRYPTO: <strong>AES-256-GCM</strong></div>
+        <div class="t-chip">LATENCY: <strong id="ping-val">- ms</strong></div>
+        <div class="t-chip">TUNNEL: <strong id="tunnel-state">CHECKING</strong></div>
+      </div>
+
       <button class="start-btn" onclick="openPinPad()">TAP TO INITIALIZE</button>
     </div>
 
@@ -222,23 +307,47 @@
     </div>
 
     <!-- Layar 3: Vault Terbuka -->
-    <div class="panel" id="vault-panel" style="max-width: 390px;">
-      <div style="font-size:11px;letter-spacing:0.2em;color:var(--emerald);font-weight:700;margin-bottom:4px;">ACCESS GRANTED</div>
-      <h2 style="font-size:18px;margin-bottom:18px;">Gateway Tunnel Aktif</h2>
-      <a class="vault-btn" id="link-dash" href="#" target="_blank" rel="noopener">
-        <span>📊 NOC Dashboard & File Manager</span><span>➔</span>
-      </a>
-      <a class="vault-btn" id="link-term" href="#" target="_blank" rel="noopener">
-        <span>💻 Web Terminal (Root)</span><span>➔</span>
-      </a>
-      <div class="vault-meta" id="sync-time">Sinkronisasi terakhir: -</div>
+    <div class="panel" id="vault-panel" style="max-width: 410px;">
+      <div style="font-size:11px;letter-spacing:0.2em;color:var(--emerald);font-weight:700;margin-bottom:2px;">ACCESS GRANTED</div>
+      <h2 style="font-size:18px;margin-bottom:16px;">Gateway Tunnel Aktif</h2>
+
+      <div class="vault-card">
+        <div class="vault-card-top">
+          <h3>📊 NOC Dashboard & File Manager</h3>
+          <span style="font-size:10px;color:var(--emerald);font-weight:700;">PORT 8080</span>
+        </div>
+        <div class="vault-url" id="txt-dash">-</div>
+        <div class="vault-actions">
+          <a class="v-btn v-btn-primary" id="link-dash" href="#" target="_blank" rel="noopener">Buka Dashboard</a>
+          <button class="v-btn v-btn-copy" onclick="copyText('txt-dash', this)">Salin</button>
+        </div>
+      </div>
+
+      <div class="vault-card">
+        <div class="vault-card-top">
+          <h3>💻 Web Terminal (Root Shell)</h3>
+          <span style="font-size:10px;color:var(--cyan);font-weight:700;">PORT 7681</span>
+        </div>
+        <div class="vault-url" id="txt-term">-</div>
+        <div class="vault-actions">
+          <a class="v-btn v-btn-primary" id="link-term" href="#" target="_blank" rel="noopener">Buka Terminal</a>
+          <button class="v-btn v-btn-copy" onclick="copyText('txt-term', this)">Salin</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--muted);margin:10px 0;" id="sync-time">Sinkronisasi terakhir: -</div>
+      <button class="lock-btn" onclick="lockVault()">🔒 KUNCI KEMBALI (LOCK VAULT)</button>
     </div>
   </div>
 
-  <div class="hud-bottom">PNECORICH 2026 • ENCRYPTED GATEWAY</div>
+  <div class="hud-bottom">
+    <span>PNECORICH 2026</span>
+    <span>•</span>
+    <span>ZERO-TRUST GATEWAY</span>
+  </div>
 
   <script>
-    // 1. Cek apakah ada gambar wallpaper custom (bg.webp / bg.jpg / bg.png)
+    // 1. Auto-detect Custom Wallpaper (bg.webp / bg.jpg / bg.png)
     const bgImg = document.getElementById('bg-image');
     const candidates = ['bg.webp', 'bg.jpg', 'bg.png'];
     let idx = 0;
@@ -251,12 +360,16 @@
     }
     tryLoadBg();
 
-    // 2. Jam Digital Real-Time
-    setInterval(() => {
-      document.getElementById('hud-clock').textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
-    }, 1000);
+    // 2. Clock & Date HUD
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('hud-clock').textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+      document.getElementById('hud-date').textContent = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
 
-    // 3. Particle Canvas 60FPS (Interactive Mouse/Touch Parallax)
+    // 3. Neural Constellation Particle Canvas (60 FPS)
     const canvas = document.getElementById('fx-canvas');
     const ctx = canvas.getContext('2d');
     let w, h, particles = [], mouse = { x: -999, y: -999 };
@@ -265,48 +378,88 @@
     window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
     window.addEventListener('touchmove', e => { if (e.touches[0]) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; } });
 
-    for (let i = 0; i < 48; i++) {
+    const count = Math.min(60, Math.floor((w * h) / 18000));
+    for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * w, y: Math.random() * h,
-        r: Math.random() * 2 + 0.6,
-        vx: (Math.random() - 0.5) * 0.4, vy: -Math.random() * 0.5 - 0.15,
-        alpha: Math.random() * 0.6 + 0.2
+        r: Math.random() * 2 + 0.8,
+        vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55
       });
     }
 
     function drawFx() {
       ctx.clearRect(0, 0, w, h);
-      for (const p of particles) {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         p.x += p.vx; p.y += p.vy;
-        if (p.y < 0) { p.y = h; p.x = Math.random() * w; }
-        if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
 
-        const dx = p.x - mouse.x, dy = p.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 110) { p.x += dx * 0.02; p.y += dy * 0.02; }
+        // Mouse repulsion
+        const mdx = p.x - mouse.x, mdy = p.y - mouse.y;
+        const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+        if (mdist < 130) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - mdist / 130) * 0.35})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Connect nearby particles
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x, dy = p.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 115) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 115) * 0.16})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha})`;
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.75)';
         ctx.fill();
       }
       requestAnimationFrame(drawFx);
     }
     drawFx();
 
-    // 4. Web Crypto AES-GCM Decryptor (PIN 8888)
+    // 4. Fetch Encrypted Payload & Measure Ping
     let encryptedPayload = null;
-    fetch('status.json?t=' + Date.now())
-      .then(r => r.json())
-      .then(d => {
-        encryptedPayload = d;
-        document.getElementById('node-badge').textContent = 'NODE ONLINE • SYNCED';
-      })
-      .catch(() => { document.getElementById('node-badge').textContent = 'WAITING SYNC'; });
+    function loadStatus() {
+      const t0 = performance.now();
+      fetch('status.json?t=' + Date.now())
+        .then(r => {
+          if (!r.ok) throw new Error('Not found');
+          return r.json();
+        })
+        .then(d => {
+          const ms = Math.round(performance.now() - t0);
+          encryptedPayload = d;
+          document.getElementById('ping-val').textContent = ms + ' ms';
+          document.getElementById('tunnel-state').textContent = 'READY';
+          document.getElementById('tunnel-state').style.color = 'var(--emerald)';
+          document.getElementById('node-badge').textContent = 'NODE ONLINE • SYNCED';
+        })
+        .catch(() => {
+          document.getElementById('ping-val').textContent = 'OFFLINE';
+          document.getElementById('tunnel-state').textContent = 'NO DATA';
+          document.getElementById('tunnel-state').style.color = 'var(--amber)';
+          document.getElementById('node-badge').textContent = 'WAITING SYNC';
+          document.getElementById('status-dot').style.background = 'var(--amber)';
+        });
+    }
+    loadStatus();
 
     async function decryptData(pin, payload) {
-      const enc = new TextEncoder();
-      const dec = new TextDecoder();
+      const enc = new TextEncoder(), dec = new TextDecoder();
       const keyMat = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
       const salt = Uint8Array.from(atob(payload.salt), c => c.charCodeAt(0));
       const iv = Uint8Array.from(atob(payload.iv), c => c.charCodeAt(0));
@@ -319,7 +472,7 @@
       return JSON.parse(dec.decode(plain));
     }
 
-    // 5. PIN Pad Logic
+    // 5. PIN & Vault Controls
     let pinInput = '';
     const dots = document.querySelectorAll('.pin-dot');
 
@@ -331,6 +484,25 @@
       pinInput = ''; updateDots();
       document.getElementById('pin-panel').classList.remove('active');
       document.getElementById('lobby-screen').classList.remove('hidden');
+    }
+    function lockVault() {
+      // Bersihkan URL dari memori DOM dan kembali ke lobi
+      document.getElementById('link-dash').href = '#';
+      document.getElementById('link-term').href = '#';
+      document.getElementById('txt-dash').textContent = '-';
+      document.getElementById('txt-term').textContent = '-';
+      pinInput = ''; updateDots();
+      document.getElementById('vault-panel').classList.remove('active');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+    }
+    function copyText(elId, btn) {
+      const txt = document.getElementById(elId).textContent;
+      if (txt && txt !== '-') {
+        navigator.clipboard.writeText(txt);
+        const orig = btn.textContent;
+        btn.textContent = 'Tersalin!';
+        setTimeout(() => btn.textContent = orig, 1500);
+      }
     }
     function updateDots(isError = false) {
       dots.forEach((d, i) => {
@@ -347,16 +519,22 @@
       updateDots();
       if (pinInput.length === 4) {
         if (!encryptedPayload) {
-          document.getElementById('pin-hint').textContent = 'Data status.json belum tersinkron!';
+          document.getElementById('pin-hint').textContent = 'status.json belum tersedia!';
           triggerError(); return;
         }
         try {
           const unlocked = await decryptData(pinInput, encryptedPayload);
           document.getElementById('pin-panel').classList.remove('active');
           document.getElementById('vault-panel').classList.add('active');
-          if (unlocked.dash) document.getElementById('link-dash').href = unlocked.dash;
-          if (unlocked.term) document.getElementById('link-term').href = unlocked.term;
-          document.getElementById('sync-time').textContent = 'Terakhir sinkron: ' + (unlocked.updated || '-');
+          if (unlocked.dash) {
+            document.getElementById('link-dash').href = unlocked.dash;
+            document.getElementById('txt-dash').textContent = unlocked.dash;
+          }
+          if (unlocked.term) {
+            document.getElementById('link-term').href = unlocked.term;
+            document.getElementById('txt-term').textContent = unlocked.term;
+          }
+          document.getElementById('sync-time').textContent = 'Sinkronisasi terakhir: ' + (unlocked.updated || '-');
         } catch (e) {
           document.getElementById('pin-hint').textContent = 'PIN SALAH • AKSES DITOLAK';
           triggerError();
@@ -374,7 +552,6 @@
       }, 650);
     }
 
-    // Dukungan Ketik Keyboard PC
     window.addEventListener('keydown', (e) => {
       if (!document.getElementById('pin-panel').classList.contains('active')) {
         if (e.key === 'Enter' || e.key === ' ') openPinPad();
