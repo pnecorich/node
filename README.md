@@ -1,7 +1,3 @@
-Blok di jawaban sebelumnya sebenarnya memang **satu file `README.md` utuh**, hanya saja karena di dalamnya terdapat blok perintah terminal (````bash ... ````), tampilan Markdown di chat memecahnya secara visual.
-
-Agar Anda tidak perlu *copy-paste* manual yang rawan terpotong, jalankan **satu perintah berikut di Web Terminal** Anda. Perintah ini langsung membuatkan satu file fisik utuh bernama **`README.md`** di penyimpanan internal ponsel Anda (`/sdcard/README.md`) sekaligus di dalam `~/server-workspace/README.md`—sehingga Anda tinggal langsung mengunggah file `/sdcard/README.md` tersebut ke GitHub lewat browser:
-
 ```bash
 cat << 'EOF' > /sdcard/README.md
 # NEURAL NODE • Android Root Server & Encrypted Gateway
@@ -194,11 +190,5 @@ tar -xzf /sdcard/node-backup-stable.tar.gz -C ~ && pm2 resurrect && pm2 save
 * **Rencana Pengembangan Website Publik (Hybrid Storage HP):** Dapat diperluas dengan menambahkan server statis/API lokal di ponsel (misalnya port `3000`) untuk menampung file media/gambar secara langsung di memori HP, lalu menyinkronkan URL tunnel-nya ke file publik `endpoint.json` di GitHub Pages terpisah.
 EOF
 cp /sdcard/README.md ~/server-workspace/README.md && ls -lh /sdcard/README.md
-
-```
-
-### Cara Upload ke GitHub dalam 10 Detik:
-1. Setelah perintah di atas dijalankan, file utuh **`README.md`** sudah tersimpan di memori internal HP Anda (`/sdcard/README.md`) dan juga di dalam **Workspace File Manager** dashboard Anda (sehingga bisa Anda unduh langsung dari PC lewat tombol **Download** di dashboard).
-2. Buka repositori **`[https://github.com/pnecorich/node](https://github.com/pnecorich/node)`**, klik **Add file ➜ Upload files**, pilih file **`README.md`** tersebut, lalu klik **Commit changes**.
 
 ```
