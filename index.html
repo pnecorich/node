@@ -334,6 +334,17 @@
           <button class="v-btn v-btn-copy" onclick="copyText('txt-term', this)">Salin</button>
         </div>
       </div>
+        <div class="vault-card" id="card-files" style="display:none">
+          <div class="vault-card-top">
+            <h3>📂 Legacy File Manager (Dufs)</h3>
+            <span style="font-size:10px;color:var(--cyan);font-weight:700;">PORT 5000</span>
+          </div>
+          <div class="vault-url" id="txt-files">-</div>
+          <div class="vault-actions">
+            <a class="v-btn v-btn-primary" id="link-files" href="#" target="_blank" rel="noopener">Buka Files</a>
+            <button class="v-btn v-btn-copy" onclick="copyText('txt-files', this)">Salin</button>
+          </div>
+        </div>
 
       <div style="font-size:11px;color:var(--muted);margin:10px 0;" id="sync-time">Sinkronisasi terakhir: -</div>
       <button class="lock-btn" onclick="lockVault()">🔒 KUNCI KEMBALI (LOCK VAULT)</button>
@@ -495,6 +506,10 @@
       document.getElementById('link-term').href = '#';
       document.getElementById('txt-dash').textContent = '-';
       document.getElementById('txt-term').textContent = '-';
+      if (document.getElementById('link-files')) {
+        document.getElementById('link-files').href = '#';
+        document.getElementById('txt-files').textContent = '-';
+      }
       pinInput = ''; updateDots();
       document.getElementById('vault-panel').classList.remove('active');
       document.getElementById('lobby-screen').classList.remove('hidden');
@@ -538,6 +553,11 @@
             document.getElementById('link-term').href = unlocked.term;
             document.getElementById('txt-term').textContent = unlocked.term;
           }
+        if (unlocked.files) {
+          document.getElementById('card-files').style.display = 'block';
+          document.getElementById('link-files').href = unlocked.files;
+          document.getElementById('txt-files').textContent = unlocked.files;
+        }
           document.getElementById('sync-time').textContent = 'Sinkronisasi terakhir: ' + (unlocked.updated || '-');
         } catch (e) {
           document.getElementById('pin-hint').textContent = 'PIN SALAH • AKSES DITOLAK';
