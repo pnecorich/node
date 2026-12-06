@@ -346,6 +346,18 @@
           </div>
         </div>
 
+              <div class="vault-card" id="card-router" style="display:none">
+          <div class="vault-card-top">
+            <h3>🤖 9Router AI Gateway</h3>
+            <span style="font-size:10px;color:var(--cyan);font-weight:700;">PORT 20128</span>
+          </div>
+          <div class="vault-url" id="txt-router">-</div>
+          <div class="vault-actions">
+            <a class="v-btn v-btn-primary" id="link-router" href="#" target="_blank" rel="noopener">Buka 9Router</a>
+            <button class="v-btn v-btn-copy" onclick="copyText('txt-router', this)">Salin</button>
+          </div>
+        </div>
+
       <div style="font-size:11px;color:var(--muted);margin:10px 0;" id="sync-time">Sinkronisasi terakhir: -</div>
       <button class="lock-btn" onclick="lockVault()">🔒 KUNCI KEMBALI (LOCK VAULT)</button>
     </div>
@@ -557,6 +569,11 @@
           document.getElementById('card-files').style.display = 'block';
           document.getElementById('link-files').href = unlocked.files;
           document.getElementById('txt-files').textContent = unlocked.files;
+        }
+                  if (unlocked.router) {
+          document.getElementById('card-router').style.display = 'block';
+          document.getElementById('link-router').href = unlocked.router;
+          document.getElementById('txt-router').textContent = unlocked.router;
         }
           document.getElementById('sync-time').textContent = 'Sinkronisasi terakhir: ' + (unlocked.updated || '-');
         } catch (e) {
