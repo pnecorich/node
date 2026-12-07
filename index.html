@@ -18,14 +18,15 @@
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body, html {
-      width: 100%; height: 100%; overflow: hidden;
+    html, body {
+      width: 100%; min-height: 100vh;
+      overflow-x: hidden; overflow-y: auto;
       background: radial-gradient(circle at 50% 45%, #0b1730 0%, var(--bg) 75%);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Custom Live Wallpaper Layer (Otomatis aktif jika ada bg.webp / bg.jpg) */
+    /* Custom Live Wallpaper Layer */
     @keyframes liveBreathe {
       0% { transform: scale(1) translate3d(0, 0, 0); }
       50% { transform: scale(1.07) translate3d(-1.2%, -0.8%, 0); }
@@ -84,12 +85,12 @@
 
     /* Corner HUD Frames */
     .hud-top {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      position: fixed; top: 0; left: 0; right: 0; z-index: 20;
       display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 18px 22px; pointer-events: none;
+      padding: 14px 20px; pointer-events: none;
     }
     .hud-card {
-      background: rgba(11, 17, 32, 0.72); backdrop-filter: blur(12px);
+      background: rgba(11, 17, 32, 0.78); backdrop-filter: blur(12px);
       border: 1px solid rgba(56, 189, 248, 0.22);
       padding: 8px 14px; border-radius: 12px;
       font-size: 11px; letter-spacing: 0.06em;
@@ -102,11 +103,11 @@
     .clock { color: var(--cyan); font-family: monospace; font-size: 14px; font-weight: 800; }
     .date-sub { color: var(--muted); font-size: 10px; font-family: monospace; }
 
-    /* Center Stage */
+    /* Center Stage (Fleksibel & Anti-Potong) */
     .stage {
-      position: relative; z-index: 10; width: 100%; height: 100%;
+      position: relative; z-index: 10; width: 100%; min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px; text-align: center;
+      padding: 74px 18px 46px; text-align: center;
     }
 
     /* Lobby Screen */
@@ -115,7 +116,7 @@
       transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
     #lobby-screen.hidden {
-      opacity: 0; transform: scale(0.9); pointer-events: none; position: absolute;
+      display: none;
     }
     .sys-tag {
       display: inline-block; font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase;
@@ -167,15 +168,21 @@
     .panel {
       background: rgba(10, 16, 30, 0.88); backdrop-filter: blur(20px);
       border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 24px;
-      padding: 26px 22px; width: 100%; max-width: 350px;
+      padding: 24px 22px; width: 100%; max-width: 350px;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8);
-      opacity: 0; transform: translateY(22px) scale(0.94);
-      pointer-events: none; position: absolute;
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      display: none;
     }
     .panel.active {
-      opacity: 1; transform: translateY(0) scale(1);
-      pointer-events: auto; position: relative;
+      display: block;
+      animation: panelFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    #vault-panel {
+      max-width: 780px;
     }
 
     @keyframes shake {
@@ -206,18 +213,34 @@
     .key:active { transform: scale(0.92); background: var(--cyan); color: #040711; }
     .key-sub { font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
 
+    /* Grid Kartu Layanan */
+    .vault-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 720px) {
+      .vault-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
     /* Vault Links & Actions */
     .vault-card {
       background: rgba(16, 25, 46, 0.85); border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 16px; padding: 14px; margin-bottom: 12px; text-align: left;
+      border-radius: 16px; padding: 14px; text-align: left;
+      min-width: 0;
       transition: border-color 0.2s, transform 0.2s;
     }
     .vault-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
-    .vault-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .vault-card-top h3 { font-size: 14px; color: var(--text); }
+    .vault-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .vault-card-top h3 { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .vault-url {
       font-size: 11px; color: var(--cyan); font-family: monospace;
-      word-break: break-all; margin-bottom: 10px; opacity: 0.9;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 10px; opacity: 0.92;
     }
     .vault-actions { display: flex; gap: 8px; }
     .v-btn {
@@ -231,7 +254,7 @@
     .v-btn-copy:hover { background: rgba(255, 255, 255, 0.16); }
 
     .lock-btn {
-      width: 100%; margin-top: 8px; padding: 11px;
+      width: 100%; max-width: 340px; margin: 8px auto 0; padding: 11px;
       background: rgba(244, 63, 94, 0.14); color: var(--rose);
       border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 12px;
       font-size: 12px; font-weight: 700; letter-spacing: 0.08em; cursor: pointer;
@@ -240,7 +263,8 @@
     .lock-btn:hover { background: var(--rose); color: #fff; }
 
     .hud-bottom {
-      position: fixed; bottom: 14px; left: 0; right: 0; z-index: 10;
+      position: relative; z-index: 10;
+      padding: 10px 0 18px;
       display: flex; justify-content: center; align-items: center; gap: 16px;
       font-size: 10px; color: rgba(148, 163, 184, 0.65);
       letter-spacing: 0.12em; pointer-events: none;
@@ -307,37 +331,39 @@
     </div>
 
     <!-- Layar 3: Vault Terbuka -->
-    <div class="panel" id="vault-panel" style="max-width: 410px;">
+    <div class="panel" id="vault-panel">
       <div style="font-size:11px;letter-spacing:0.2em;color:var(--emerald);font-weight:700;margin-bottom:2px;">ACCESS GRANTED</div>
       <h2 style="font-size:18px;margin-bottom:16px;">Gateway Tunnel Aktif</h2>
 
-      <div class="vault-card">
-        <div class="vault-card-top">
-          <h3>📊 NOC Dashboard & File Manager</h3>
-          <span style="font-size:10px;color:var(--emerald);font-weight:700;">PORT 8080</span>
+      <div class="vault-grid">
+        <div class="vault-card">
+          <div class="vault-card-top">
+            <h3>📊 NOC Dashboard & File Manager</h3>
+            <span style="font-size:10px;color:var(--emerald);font-weight:700;flex-shrink:0;">PORT 8080</span>
+          </div>
+          <div class="vault-url" id="txt-dash">-</div>
+          <div class="vault-actions">
+            <a class="v-btn v-btn-primary" id="link-dash" href="#" target="_blank" rel="noopener">Buka Dashboard</a>
+            <button class="v-btn v-btn-copy" onclick="copyText('txt-dash', this)">Salin</button>
+          </div>
         </div>
-        <div class="vault-url" id="txt-dash">-</div>
-        <div class="vault-actions">
-          <a class="v-btn v-btn-primary" id="link-dash" href="#" target="_blank" rel="noopener">Buka Dashboard</a>
-          <button class="v-btn v-btn-copy" onclick="copyText('txt-dash', this)">Salin</button>
-        </div>
-      </div>
 
-      <div class="vault-card">
-        <div class="vault-card-top">
-          <h3>💻 Web Terminal (Root Shell)</h3>
-          <span style="font-size:10px;color:var(--cyan);font-weight:700;">PORT 7681</span>
+        <div class="vault-card">
+          <div class="vault-card-top">
+            <h3>💻 Web Terminal (Root Shell)</h3>
+            <span style="font-size:10px;color:var(--cyan);font-weight:700;flex-shrink:0;">PORT 7681</span>
+          </div>
+          <div class="vault-url" id="txt-term">-</div>
+          <div class="vault-actions">
+            <a class="v-btn v-btn-primary" id="link-term" href="#" target="_blank" rel="noopener">Buka Terminal</a>
+            <button class="v-btn v-btn-copy" onclick="copyText('txt-term', this)">Salin</button>
+          </div>
         </div>
-        <div class="vault-url" id="txt-term">-</div>
-        <div class="vault-actions">
-          <a class="v-btn v-btn-primary" id="link-term" href="#" target="_blank" rel="noopener">Buka Terminal</a>
-          <button class="v-btn v-btn-copy" onclick="copyText('txt-term', this)">Salin</button>
-        </div>
-      </div>
+
         <div class="vault-card" id="card-files" style="display:none">
           <div class="vault-card-top">
             <h3>📂 Legacy File Manager (Dufs)</h3>
-            <span style="font-size:10px;color:var(--cyan);font-weight:700;">PORT 5000</span>
+            <span style="font-size:10px;color:var(--cyan);font-weight:700;flex-shrink:0;">PORT 5000</span>
           </div>
           <div class="vault-url" id="txt-files">-</div>
           <div class="vault-actions">
@@ -346,10 +372,10 @@
           </div>
         </div>
 
-              <div class="vault-card" id="card-router" style="display:none">
+        <div class="vault-card" id="card-router" style="display:none">
           <div class="vault-card-top">
             <h3>🤖 9Router AI Gateway</h3>
-            <span style="font-size:10px;color:var(--cyan);font-weight:700;">PORT 20128</span>
+            <span style="font-size:10px;color:var(--cyan);font-weight:700;flex-shrink:0;">PORT 20128</span>
           </div>
           <div class="vault-url" id="txt-router">-</div>
           <div class="vault-actions">
@@ -357,8 +383,9 @@
             <button class="v-btn v-btn-copy" onclick="copyText('txt-router', this)">Salin</button>
           </div>
         </div>
+      </div>
 
-      <div style="font-size:11px;color:var(--muted);margin:10px 0;" id="sync-time">Sinkronisasi terakhir: -</div>
+      <div style="font-size:11px;color:var(--muted);margin:8px 0;" id="sync-time">Sinkronisasi terakhir: -</div>
       <button class="lock-btn" onclick="lockVault()">🔒 KUNCI KEMBALI (LOCK VAULT)</button>
     </div>
   </div>
@@ -422,7 +449,6 @@
         if (p.x < 0 || p.x > w) p.vx *= -1;
         if (p.y < 0 || p.y > h) p.vy *= -1;
 
-        // Mouse repulsion
         const mdx = p.x - mouse.x, mdy = p.y - mouse.y;
         const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
         if (mdist < 130) {
@@ -434,7 +460,6 @@
           ctx.stroke();
         }
 
-        // Connect nearby particles
         for (let j = i + 1; j < particles.length; j++) {
           const p2 = particles[j];
           const dx = p.x - p2.x, dy = p.y - p2.y;
@@ -513,15 +538,12 @@
       document.getElementById('lobby-screen').classList.remove('hidden');
     }
     function lockVault() {
-      // Bersihkan URL dari memori DOM dan kembali ke lobi
-      document.getElementById('link-dash').href = '#';
-      document.getElementById('link-term').href = '#';
-      document.getElementById('txt-dash').textContent = '-';
-      document.getElementById('txt-term').textContent = '-';
-      if (document.getElementById('link-files')) {
-        document.getElementById('link-files').href = '#';
-        document.getElementById('txt-files').textContent = '-';
-      }
+      ['dash', 'term', 'files', 'router'].forEach(k => {
+        const link = document.getElementById('link-' + k);
+        const txt = document.getElementById('txt-' + k);
+        if (link) link.href = '#';
+        if (txt) txt.textContent = '-';
+      });
       pinInput = ''; updateDots();
       document.getElementById('vault-panel').classList.remove('active');
       document.getElementById('lobby-screen').classList.remove('hidden');
@@ -565,16 +587,16 @@
             document.getElementById('link-term').href = unlocked.term;
             document.getElementById('txt-term').textContent = unlocked.term;
           }
-        if (unlocked.files) {
-          document.getElementById('card-files').style.display = 'block';
-          document.getElementById('link-files').href = unlocked.files;
-          document.getElementById('txt-files').textContent = unlocked.files;
-        }
-                  if (unlocked.router) {
-          document.getElementById('card-router').style.display = 'block';
-          document.getElementById('link-router').href = unlocked.router;
-          document.getElementById('txt-router').textContent = unlocked.router;
-        }
+          if (unlocked.files) {
+            document.getElementById('card-files').style.display = 'block';
+            document.getElementById('link-files').href = unlocked.files;
+            document.getElementById('txt-files').textContent = unlocked.files;
+          }
+          if (unlocked.router) {
+            document.getElementById('card-router').style.display = 'block';
+            document.getElementById('link-router').href = unlocked.router;
+            document.getElementById('txt-router').textContent = unlocked.router;
+          }
           document.getElementById('sync-time').textContent = 'Sinkronisasi terakhir: ' + (unlocked.updated || '-');
         } catch (e) {
           document.getElementById('pin-hint').textContent = 'PIN SALAH • AKSES DITOLAK';
